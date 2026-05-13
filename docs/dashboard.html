@@ -216,9 +216,128 @@
       grid-template-columns: 1.15fr 0.85fr;
       gap: 18px;
     }
+    .analytics-hero {
+      display: grid;
+      gap: 18px;
+      padding: 24px;
+      overflow: hidden;
+      position: relative;
+      background:
+        radial-gradient(circle at top right, rgba(15, 118, 110, 0.18), transparent 32%),
+        linear-gradient(135deg, rgba(255,255,255,0.72), rgba(255,248,238,0.92));
+    }
+    .analytics-hero::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      bottom: -50px;
+      width: 180px;
+      height: 180px;
+      border-radius: 999px;
+      background: rgba(217, 119, 6, 0.08);
+      filter: blur(6px);
+    }
+    .analytics-kicker {
+      display: inline-flex;
+      width: fit-content;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--accent-strong);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .analytics-hero h3 {
+      font-size: clamp(1.6rem, 2vw, 2.25rem);
+      letter-spacing: -0.04em;
+    }
+    .analytics-copy {
+      max-width: 560px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .analytics-strip {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      position: relative;
+      z-index: 1;
+    }
+    .analytics-pill {
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.64);
+      border: 1px solid rgba(218, 205, 183, 0.8);
+    }
+    .analytics-pill span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+    }
+    .analytics-pill strong {
+      display: block;
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+    }
     .stack {
       display: grid;
       gap: 18px;
+    }
+    .chart-card {
+      padding: 22px 22px 18px;
+    }
+    .chart-frame {
+      margin-top: 14px;
+      padding: 18px 18px 12px;
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.82), rgba(255,250,242,0.72));
+      border: 1px solid rgba(218, 205, 183, 0.75);
+    }
+    .category-insight {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: minmax(0, 0.95fr) minmax(250px, 0.85fr);
+      align-items: center;
+    }
+    .category-breakdown {
+      display: grid;
+      gap: 12px;
+    }
+    .breakdown-item {
+      display: grid;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.7);
+      border: 1px solid rgba(218, 205, 183, 0.75);
+    }
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+    .breakdown-name {
+      font-weight: 700;
+    }
+    .breakdown-amount {
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .breakdown-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(28, 41, 41, 0.08);
+      overflow: hidden;
+    }
+    .breakdown-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #0f766e, #d97706);
     }
     .section-head {
       display: flex;
@@ -269,6 +388,15 @@
       color: var(--muted);
       padding: 12px 0 2px;
     }
+    .empty-analytics {
+      padding: 18px;
+      border-radius: 18px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.56);
+      border: 1px dashed rgba(218, 205, 183, 0.95);
+      text-align: center;
+      line-height: 1.5;
+    }
     canvas {
       width: 100% !important;
       height: 290px !important;
@@ -276,6 +404,10 @@
     @media (max-width: 980px) {
       .auth-layout,
       .content-grid {
+        grid-template-columns: 1fr;
+      }
+      .analytics-strip,
+      .category-insight {
         grid-template-columns: 1fr;
       }
       .metrics {
@@ -455,23 +587,53 @@
             <div id="transactionStatus" class="status"></div>
           </article>
 
-          <article class="panel card">
+          <article class="panel analytics-hero">
+            <span class="analytics-kicker">Monthly snapshot</span>
+            <div>
+              <h3 id="analyticsHeadline">Месяц только начинается.</h3>
+              <p id="analyticsCopy" class="analytics-copy">Когда появятся операции, здесь будет короткий красивый вывод о текущем финансовом ритме, балансе и структуре расходов.</p>
+            </div>
+            <div class="analytics-strip">
+              <div class="analytics-pill">
+                <span>Лидер расходов</span>
+                <strong id="topCategoryName">Пока нет данных</strong>
+              </div>
+              <div class="analytics-pill">
+                <span>Объём лидера</span>
+                <strong id="topCategoryAmount">₽0</strong>
+              </div>
+              <div class="analytics-pill">
+                <span>Текущий месяц</span>
+                <strong id="reportMonthLabel">—</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel card chart-card">
             <div class="section-head">
               <div>
                 <h3>Месячная аналитика</h3>
-                <div class="hint">Графики строятся по вашим реальным данным, а не по демо-значениям.</div>
+                <div class="hint">Спокойный тренд по месяцам с акцентом на разницу между притоком и оттоком денег.</div>
               </div>
             </div>
-            <canvas id="trendChart"></canvas>
+            <div class="chart-frame">
+              <canvas id="trendChart"></canvas>
+            </div>
           </article>
 
-          <article class="panel card">
+          <article class="panel card chart-card">
             <div class="section-head">
               <div>
                 <h3>Расходы по категориям</h3>
+                <div class="hint">Не просто круговая диаграмма, а читабельный breakdown с приоритетами категорий.</div>
               </div>
             </div>
-            <canvas id="categoryChart"></canvas>
+            <div class="category-insight">
+              <div class="chart-frame">
+                <canvas id="categoryChart"></canvas>
+              </div>
+              <div id="categoryBreakdown" class="category-breakdown"></div>
+            </div>
           </article>
         </div>
       </section>
@@ -493,6 +655,7 @@
     const authStatus = document.getElementById("authStatus");
     const categoryStatus = document.getElementById("categoryStatus");
     const transactionStatus = document.getElementById("transactionStatus");
+    const categoryBreakdown = document.getElementById("categoryBreakdown");
     const registerTab = document.getElementById("registerTab");
     const loginTab = document.getElementById("loginTab");
     const authSubmit = document.getElementById("authSubmit");
@@ -620,6 +783,53 @@
       document.getElementById("expenseValue").textContent = formatMoney(report.expense_total);
       document.getElementById("balanceValue").textContent = formatMoney(report.balance);
       document.getElementById("countValue").textContent = String(report.transaction_count || 0);
+      document.getElementById("reportMonthLabel").textContent = report.month || "—";
+    }
+
+    function renderAnalyticsSummary(analytics, report) {
+      const expenses = Array.isArray(analytics.by_category)
+        ? analytics.by_category.filter((item) => item.type === "expense").sort((a, b) => b.total - a.total)
+        : [];
+      const topExpense = expenses[0];
+      const balance = Number(report.balance || 0);
+      const direction = balance >= 0 ? "держится в плюсе" : "ушёл в минус";
+
+      document.getElementById("analyticsHeadline").textContent =
+        report.transaction_count
+          ? `Ваш бюджет ${direction} и уже показывает понятную структуру месяца.`
+          : "Месяц только начинается.";
+
+      document.getElementById("analyticsCopy").textContent =
+        report.transaction_count
+          ? `Сейчас в системе ${report.transaction_count} операций. Доходы составляют ${formatMoney(report.income_total)}, расходы — ${formatMoney(report.expense_total)}. Основной акцент можно быстро увидеть в блоке категорий ниже.`
+          : "Добавьте первую категорию и хотя бы одну транзакцию. После этого здесь появится краткий вывод по текущему месяцу и визуальная картина ваших трат.";
+
+      document.getElementById("topCategoryName").textContent = topExpense ? topExpense.category_name : "Пока нет данных";
+      document.getElementById("topCategoryAmount").textContent = topExpense ? formatMoney(topExpense.total) : "₽0";
+    }
+
+    function renderCategoryBreakdown(expenseGroups) {
+      if (!expenseGroups.length) {
+        categoryBreakdown.innerHTML = '<div class="empty-analytics">Пока нет расходных операций. Добавьте транзакции, и здесь появится красивый breakdown по категориям.</div>';
+        return;
+      }
+
+      const sorted = [...expenseGroups].sort((a, b) => b.total - a.total);
+      const max = sorted[0]?.total || 1;
+      categoryBreakdown.innerHTML = sorted.slice(0, 6).map((item) => {
+        const width = Math.max(8, Math.round((item.total / max) * 100));
+        return `
+          <div class="breakdown-item">
+            <div class="breakdown-row">
+              <span class="breakdown-name">${item.category_name}</span>
+              <span class="breakdown-amount">${formatMoney(item.total)}</span>
+            </div>
+            <div class="breakdown-bar">
+              <div class="breakdown-fill" style="width:${width}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderCharts(analytics) {
@@ -646,20 +856,48 @@
               label: "Доходы",
               data: trendPoints.map((item) => item.income),
               borderColor: "#0f766e",
-              backgroundColor: "rgba(15,118,110,0.14)",
-              tension: 0.35
+              backgroundColor: "rgba(15,118,110,0.16)",
+              fill: true,
+              tension: 0.42,
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 5
             },
             {
               label: "Расходы",
               data: trendPoints.map((item) => item.expense),
               borderColor: "#d97706",
-              backgroundColor: "rgba(217,119,6,0.14)",
-              tension: 0.35
+              backgroundColor: "rgba(217,119,6,0.16)",
+              fill: true,
+              tension: 0.42,
+              borderWidth: 3,
+              pointRadius: 0,
+              pointHoverRadius: 5
             }
           ]
         },
         options: {
-          plugins: { legend: { position: "bottom" } }
+          maintainAspectRatio: false,
+          interaction: { intersect: false, mode: "index" },
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: {
+                usePointStyle: true,
+                pointStyle: "circle",
+                padding: 18
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false }
+            },
+            y: {
+              border: { display: false },
+              grid: { color: "rgba(28, 41, 41, 0.08)" }
+            }
+          }
         }
       });
 
@@ -669,13 +907,22 @@
           labels: expenseGroups.map((item) => item.category_name),
           datasets: [{
             data: expenseGroups.map((item) => item.total),
-            backgroundColor: ["#0f766e", "#d97706", "#2f855a", "#2563eb", "#7c3aed", "#be185d"]
+            backgroundColor: ["#0f766e", "#d97706", "#2f855a", "#2563eb", "#7c3aed", "#be185d"],
+            borderWidth: 0,
+            hoverOffset: 10,
+            spacing: 4
           }]
         },
         options: {
-          plugins: { legend: { position: "bottom" } }
+          maintainAspectRatio: false,
+          cutout: "68%",
+          plugins: {
+            legend: { display: false }
+          }
         }
       });
+
+      renderCategoryBreakdown(expenseGroups);
     }
 
     async function loadAppData() {
@@ -690,6 +937,7 @@
       renderCategories(allCategories);
       renderTransactions(transactions.items || []);
       renderMetrics(report);
+      renderAnalyticsSummary(analytics, report);
       renderCharts(analytics);
       populateCategorySelect(document.getElementById("transactionType").value);
       document.getElementById("welcomeText").textContent = "Вы вошли как " + (getEmail() || "пользователь");
