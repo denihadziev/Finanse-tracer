@@ -1,0 +1,272 @@
+openapi: 3.0.3
+info:
+  title: Finance Tracker API
+  version: 1.0.0
+  description: REST API для финансового трекера с JWT-аутентификацией, транзакциями, категориями, аналитикой и отчётами.
+servers:
+  - url: http://localhost:8080
+tags:
+  - name: Auth
+  - name: Categories
+  - name: Transactions
+  - name: Analytics
+  - name: Reports
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+    AuthRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [income, expense]
+    CategoryRequest:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [income, expense]
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        category_id:
+          type: integer
+        type:
+          type: string
+          enum: [income, expense]
+        amount:
+          type: number
+          format: double
+        description:
+          type: string
+        transaction_date:
+          type: string
+          format: date-time
+        category:
+          $ref: '#/components/schemas/Category'
+    TransactionRequest:
+      type: object
+      required: [amount, category_id, type, transaction_date]
+      properties:
+        amount:
+          type: number
+          format: double
+        category_id:
+          type: integer
+        type:
+          type: string
+          enum: [income, expense]
+        description:
+          type: string
+        transaction_date:
+          type: string
+          format: date-time
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Healthcheck
+      security: []
+      responses:
+        '200':
+          description: OK
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Регистрация пользователя
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '201':
+          description: Пользователь создан
+        '409':
+          description: Пользователь уже существует
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Логин пользователя
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthRequest'
+      responses:
+        '200':
+          description: JWT токен
+  /categories:
+    get:
+      tags: [Categories]
+      summary: Получение категорий пользователя
+      responses:
+        '200':
+          description: Список категорий
+    post:
+      tags: [Categories]
+      summary: Создание категории
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      responses:
+        '201':
+          description: Категория создана
+  /categories/{id}:
+    put:
+      tags: [Categories]
+      summary: Обновление категории
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+      responses:
+        '200':
+          description: Категория обновлена
+    delete:
+      tags: [Categories]
+      summary: Удаление категории
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Категория удалена
+  /transactions:
+    get:
+      tags: [Transactions]
+      summary: Получение транзакций пользователя
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [income, expense]
+        - in: query
+          name: month
+          schema:
+            type: integer
+        - in: query
+          name: year
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Список транзакций
+    post:
+      tags: [Transactions]
+      summary: Создание транзакции
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '201':
+          description: Транзакция создана
+  /transactions/{id}:
+    put:
+      tags: [Transactions]
+      summary: Обновление транзакции
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransactionRequest'
+      responses:
+        '200':
+          description: Транзакция обновлена
+    delete:
+      tags: [Transactions]
+      summary: Удаление транзакции
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Транзакция удалена
+  /analytics:
+    get:
+      tags: [Analytics]
+      summary: Получение данных для графиков и трендов
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: integer
+        - in: query
+          name: year
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Аналитические данные
+  /reports/monthly:
+    get:
+      tags: [Reports]
+      summary: Месячный финансовый отчёт
+      responses:
+        '200':
+          description: Отчёт за текущий месяц
